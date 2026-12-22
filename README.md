@@ -4,6 +4,12 @@ Apps use one virtual speaker and one virtual microphone. Audio Gateway passes th
 
 > Early version. Windows 10 and 11.
 
+<p align="center"><img src="docs/images/window.png" width="720" alt="Audio Gateway window with the list of speakers and microphones"></p>
+
+| Quick panel, one click on the tray icon | Choose an icon for each device |
+|:---:|:---:|
+| <img src="docs/images/panel.png" width="300" alt="Quick panel for switching speaker and microphone"> | <img src="docs/images/icons.png" width="440" alt="Icon library in the settings"> |
+
 ## How it works
 
 ```
