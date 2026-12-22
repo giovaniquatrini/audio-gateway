@@ -25,11 +25,12 @@ public static class Strings
     public static string HotkeyHint => T("Click and press the new keys", "Clique e aperte as novas teclas");
     public static string PressKeys => T("Press the keys...", "Aperte as teclas...");
     public static string HotkeyInUse => T("A hotkey is already in use by another app.", "Um dos atalhos já está em uso por outro programa.");
-    public static string InRotation => T("Devices the hotkeys go through", "Aparelhos que entram no atalho");
+    public static string InRotation => T("Devices in quick switching (tray panel and hotkeys)", "Aparelhos da troca rápida (painel e atalhos)");
     public static string VirtualCables => T("Virtual cables", "Cabos virtuais");
     public static string VirtualSpeaker => T("Virtual speaker", "Alto-falante virtual");
     public static string VirtualMic => T("Virtual microphone cable", "Cabo do microfone virtual");
     public static string Open => T("Open", "Abrir");
+    public static string OpenWindow => T("Open Audio Gateway", "Abrir o Audio Gateway");
     public static string Exit => T("Exit", "Sair");
     public static string Close => T("Close", "Fechar");
 }

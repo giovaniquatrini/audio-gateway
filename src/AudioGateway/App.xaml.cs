@@ -10,6 +10,8 @@ public partial class App : Application
     private GatewayController? controller;
     private TrayIcon? tray;
     private MainWindow? window;
+    private Flyout? flyout;
+    private long flyoutClosedAt;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -26,13 +28,28 @@ public partial class App : Application
         showWait = ThreadPool.RegisterWaitForSingleObject(showSignal, (_, _) => Dispatcher.BeginInvoke(ShowWindow), null, -1, false);
 
         controller = new GatewayController();
-        tray = new TrayIcon(controller, ShowWindow, Shutdown);
+        tray = new TrayIcon(controller, ToggleFlyout, ShowWindow, Shutdown);
         controller.Start();
         if (!e.Args.Contains(AudioGateway.Startup.BackgroundFlag)) ShowWindow();
     }
 
+    private void ToggleFlyout()
+    {
+        // Pressing the icon already closed an open flyout by taking its focus; do not reopen it.
+        if (flyout is not null || Environment.TickCount64 - flyoutClosedAt < 300)
+        {
+            flyout?.Dismiss();
+            return;
+        }
+        flyout = new Flyout(controller!, ShowWindow);
+        flyout.Closed += (_, _) => { flyout = null; flyoutClosedAt = Environment.TickCount64; };
+        flyout.Show();
+        flyout.Activate();
+    }
+
     private void ShowWindow()
     {
+        flyout?.Dismiss();
         if (window is null)
         {
             window = new MainWindow(controller!);

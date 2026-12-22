@@ -2,7 +2,9 @@ using NAudio.CoreAudioApi;
 
 namespace AudioGateway;
 
-public sealed record DeviceInfo(string Id, string Name);
+public enum DeviceKind { Speaker, Headphones, Headset, Display, Microphone }
+
+public sealed record DeviceInfo(string Id, string Name, DeviceKind Kind);
 
 public sealed record GatewayState(
     IReadOnlyList<DeviceInfo> Outputs,
@@ -96,9 +98,24 @@ public sealed class GatewayEngine(Settings settings) : IDisposable
     private static bool IsCable(string name) => name.Contains("VB-Audio", StringComparison.OrdinalIgnoreCase);
     private static bool IsHiFiCable(string name) => IsCable(name) && name.Contains("Hi-Fi", StringComparison.OrdinalIgnoreCase);
 
+    private static readonly PropertyKey FormFactor = new(new Guid("1da5d803-d492-4edd-8c23-e0c0ffee7f0e"), 0);
+
+    private static DeviceKind KindOf(MMDevice device)
+    {
+        // Values of the Windows EndpointFormFactor enumeration.
+        var factor = device.Properties.Contains(FormFactor) ? Convert.ToInt32(device.Properties[FormFactor].Value) : -1;
+        return factor switch
+        {
+            3 => DeviceKind.Headphones,
+            5 => DeviceKind.Headset,
+            9 => DeviceKind.Display,
+            _ => device.DataFlow == DataFlow.Capture ? DeviceKind.Microphone : DeviceKind.Speaker,
+        };
+    }
+
     private List<DeviceInfo> List(DataFlow flow) =>
         devices.EnumerateAudioEndPoints(flow, DeviceState.Active)
-            .Select(d => new DeviceInfo(d.ID, d.FriendlyName)).OrderBy(d => d.Name).ToList();
+            .Select(d => new DeviceInfo(d.ID, d.FriendlyName, KindOf(d))).OrderBy(d => d.Name).ToList();
 
     public void Dispose()
     {

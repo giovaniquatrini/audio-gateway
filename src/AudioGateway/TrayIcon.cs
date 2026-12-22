@@ -9,7 +9,7 @@ public sealed class TrayIcon : IDisposable
     private readonly Action open;
     private readonly Action exit;
 
-    public TrayIcon(GatewayController controller, Action open, Action exit)
+    public TrayIcon(GatewayController controller, Action toggleFlyout, Action open, Action exit)
     {
         this.controller = controller;
         this.open = open;
@@ -21,7 +21,8 @@ public sealed class TrayIcon : IDisposable
             ContextMenuStrip = new ContextMenuStrip(),
             Visible = true,
         };
-        icon.MouseClick += (_, e) => { if (e.Button == MouseButtons.Left) open(); };
+        icon.MouseClick += (_, e) => { if (e.Button == MouseButtons.Left) toggleFlyout(); };
+        icon.MouseDoubleClick += (_, e) => { if (e.Button == MouseButtons.Left) open(); };
         icon.ContextMenuStrip.Opening += (_, e) => { BuildMenu(); e.Cancel = false; };
         controller.Message += text => icon.ShowBalloonTip(2000, "Audio Gateway", text, ToolTipIcon.None);
         controller.Changed += UpdateText;

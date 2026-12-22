@@ -41,8 +41,8 @@ public partial class MainWindow : Window
     private void Update()
     {
         var settings = controller.Settings;
-        var speakerKeys = Describe(settings.SpeakerHotkey);
-        var micKeys = Describe(settings.MicHotkey);
+        var speakerKeys = settings.SpeakerHotkey.ToString();
+        var micKeys = settings.MicHotkey.ToString();
         updating = true;
         StartupSwitch.IsChecked = Startup.Enabled;
         updating = false;
@@ -138,17 +138,5 @@ public partial class MainWindow : Window
 
         controller.SetHotkey(sender == SpeakerHotkey, new Hotkey((uint)modifiers, (System.Windows.Forms.Keys)KeyInterop.VirtualKeyFromKey(key)));
         Keyboard.ClearFocus();
-    }
-
-    private static string Describe(Hotkey hotkey)
-    {
-        var modifiers = (ModifierKeys)hotkey.Modifiers;
-        var parts = new List<string>();
-        if (modifiers.HasFlag(ModifierKeys.Control)) parts.Add("Ctrl");
-        if (modifiers.HasFlag(ModifierKeys.Alt)) parts.Add("Alt");
-        if (modifiers.HasFlag(ModifierKeys.Shift)) parts.Add("Shift");
-        if (modifiers.HasFlag(ModifierKeys.Windows)) parts.Add("Win");
-        parts.Add(hotkey.Key.ToString());
-        return string.Join(" + ", parts);
     }
 }

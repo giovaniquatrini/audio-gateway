@@ -23,7 +23,7 @@ The virtual devices come from two drivers by VB-Audio, installed separately. The
 3. Run Audio Gateway and pick the real speaker and microphone.
 4. In **Settings**, turn on **Start with Windows**.
 
-Closing the window keeps it running in the tray.
+Click the tray icon for the quick panel, or double-click it for the full window. Closing the window keeps the app running.
 
 | Default hotkey | Action |
 |---|---|

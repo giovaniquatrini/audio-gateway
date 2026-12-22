@@ -43,11 +43,11 @@ public sealed class GatewayController : IDisposable
 
     public (float Speaker, float Mic) TakePeaks() => engine.TakePeaks();
 
-    public void Select(bool speaker, DeviceInfo device)
+    public void Select(bool speaker, DeviceInfo device, bool announce = false)
     {
         if (speaker) Settings.SpeakerId = device.Id; else Settings.MicId = device.Id;
         Save();
-        _ = RefreshAsync($"{(speaker ? Strings.Speaker : Strings.Microphone)}: {device.Name}");
+        _ = RefreshAsync(announce ? $"{(speaker ? Strings.Speaker : Strings.Microphone)}: {device.Name}" : null);
     }
 
     public void SetVirtual(bool speaker, DeviceInfo device)
@@ -88,7 +88,7 @@ public sealed class GatewayController : IDisposable
         var active = speaker ? State.ActiveSpeakerId : State.ActiveMicId;
         // While a switch is still running, the saved choice is ahead of the active one.
         var current = list.Any(d => d.Id == saved) ? saved : active;
-        Select(speaker, list[(list.FindIndex(d => d.Id == current) + 1) % list.Count]);
+        Select(speaker, list[(list.FindIndex(d => d.Id == current) + 1) % list.Count], announce: true);
     }
 
     private void QueueRefresh()

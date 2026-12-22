@@ -4,7 +4,20 @@ using System.Text.Json;
 
 namespace AudioGateway;
 
-public sealed record Hotkey(uint Modifiers, Keys Key);
+/// <param name="Modifiers">Alt 1, Ctrl 2, Shift 4, Win 8, as RegisterHotKey expects.</param>
+public sealed record Hotkey(uint Modifiers, Keys Key)
+{
+    public override string ToString()
+    {
+        var parts = new List<string>();
+        if ((Modifiers & 2) != 0) parts.Add("Ctrl");
+        if ((Modifiers & 1) != 0) parts.Add("Alt");
+        if ((Modifiers & 4) != 0) parts.Add("Shift");
+        if ((Modifiers & 8) != 0) parts.Add("Win");
+        parts.Add(Key.ToString());
+        return string.Join(" + ", parts);
+    }
+}
 
 public sealed class Settings
 {
@@ -22,7 +35,7 @@ public sealed class Settings
     public string? SpeakerId { get; set; }
     public string? MicId { get; set; }
 
-    /// <summary>Devices skipped by the hotkeys.</summary>
+    /// <summary>Devices left out of the tray panel and the hotkeys.</summary>
     public HashSet<string> Excluded { get; set; } = [];
 
     // Ctrl+Alt (3), next to SoundSwitch's defaults so both can run side by side.
