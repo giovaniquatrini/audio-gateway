@@ -1,0 +1,42 @@
+# Audio Gateway
+
+Apps use one virtual speaker and one virtual microphone. Audio Gateway passes the sound to and from the real devices, and you switch those with a hotkey, without touching each app's settings.
+
+> Early version. Windows 10 and 11.
+
+## How it works
+
+```
+apps -> virtual speaker -> Audio Gateway -> real speaker
+apps <- virtual microphone <- Audio Gateway <- real microphone
+```
+
+The virtual devices come from two drivers by VB-Audio, installed separately. They are donationware, not open source, and are not included here:
+
+- [VB-CABLE](https://vb-audio.com/Cable/): virtual microphone
+- [Hi-Fi Cable](https://vb-audio.com/Cable/): virtual speaker
+
+## Use
+
+1. Install both drivers and restart Windows.
+2. In Windows sound settings, make **Hi-Fi Cable Input** the default output and **CABLE Output** the default input.
+3. Run Audio Gateway. Pick the real devices in the tray menu.
+
+| Hotkey | Action |
+|---|---|
+| Ctrl+Alt+F10 | Next speaker |
+| Ctrl+Alt+F8 | Next microphone |
+
+Settings are stored in `%APPDATA%\AudioGateway`. If Audio Gateway is closed, apps using the virtual devices have no sound.
+
+## Build
+
+Requires the .NET 10 SDK.
+
+```
+dotnet build src/AudioGateway -c Release
+```
+
+## License
+
+[AGPL-3.0](LICENSE)
