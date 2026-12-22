@@ -51,9 +51,9 @@ dotnet build src/AudioGateway -c Release
 dotnet test tests/AudioGateway.Tests
 ```
 
-## Releases
+## Contributing
 
-Every push to `main` is tested. The version comes from the commit messages: `feat:` raises the minor version, `fix:` and `perf:` the patch version, and `feat!:` or `BREAKING CHANGE:` the major version. GitHub Actions then creates the tag and publishes both files. Other commits, such as `docs:`, do not create a release.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for how to set up the project, write commits, open pull requests and how releases work.
 
 ## License
 
