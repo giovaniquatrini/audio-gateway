@@ -24,7 +24,6 @@ public static class Strings
     public static string NextMicrophone => T("Next microphone", "Próximo microfone");
     public static string MuteMicrophone => T("Mute microphone", "Silenciar microfone");
     public static string MicMuted => T("Microphone muted", "Microfone mudo");
-    public static string MicOn => T("Microphone on", "Microfone ligado");
     public static string HotkeyHint => T("Click and press the new keys", "Clique e aperte as novas teclas");
     public static string PressKeys => T("Press the keys...", "Aperte as teclas...");
     public static string HotkeyInUse => T("A hotkey is already in use by another app.", "Um dos atalhos já está em uso por outro programa.");

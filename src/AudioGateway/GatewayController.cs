@@ -83,6 +83,7 @@ public sealed class GatewayController : IDisposable
         MicMuted = muted;
         // Waits if a device switch is running, so it must not hold up the UI thread.
         _ = Task.Run(() => engine.SetMicMuted(MicMuted));
+        MuteSound.Play(muted);
         Changed?.Invoke();
     }
 
@@ -104,11 +105,7 @@ public sealed class GatewayController : IDisposable
         hotkeys.Clear();
         var ok = hotkeys.Register(Settings.SpeakerHotkey, () => Next(speaker: true));
         ok &= hotkeys.Register(Settings.MicHotkey, () => Next(speaker: false));
-        ok &= hotkeys.Register(Settings.MuteHotkey, () =>
-        {
-            SetMicMuted(!MicMuted);
-            Message?.Invoke(MicMuted ? Strings.MicMuted : Strings.MicOn);
-        });
+        ok &= hotkeys.Register(Settings.MuteHotkey, () => SetMicMuted(!MicMuted));
         if (!ok) Message?.Invoke(Strings.HotkeyInUse);
     }
 
