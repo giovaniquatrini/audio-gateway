@@ -20,9 +20,12 @@ The virtual devices come from two drivers by VB-Audio, installed separately. The
 
 1. Install both drivers and restart Windows.
 2. In Windows sound settings, make **Hi-Fi Cable Input** the default output and **CABLE Output** the default input.
-3. Run Audio Gateway. Pick the real devices in the tray menu.
+3. Run Audio Gateway and pick the real speaker and microphone.
+4. In **Settings**, turn on **Start with Windows**.
 
-| Hotkey | Action |
+Closing the window keeps it running in the tray.
+
+| Default hotkey | Action |
 |---|---|
 | Ctrl+Alt+F10 | Next speaker |
 | Ctrl+Alt+F8 | Next microphone |

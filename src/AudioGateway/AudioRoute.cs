@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using NAudio.CoreAudioApi;
 using NAudio.Wave;
 
@@ -11,6 +12,8 @@ public sealed class AudioRoute : IDisposable
 
     private readonly WasapiRecorder recorder;
     private readonly WasapiPlayer player;
+    private readonly bool isFloat;
+    private float peak;
     private int disposed;
 
     public AudioRoute(MMDevice source, MMDevice sink)
@@ -24,6 +27,8 @@ public sealed class AudioRoute : IDisposable
             ? capture.WithLoopbackCapture().WithBufferLength(20)
             : capture.WithLowLatency();
         recorder = capture.Build();
+        // Windows mixes shared-mode audio as 32-bit float.
+        isFloat = recorder.WaveFormat.BitsPerSample == 32;
 
         try
         {
@@ -31,7 +36,11 @@ public sealed class AudioRoute : IDisposable
                 .WithLatency(20).WithLowLatency().Build();
             Buffer = new JitterBuffer(recorder.WaveFormat, TargetMs, MaxMs);
             player.Init(Buffer);
-            recorder.DataAvailable += (data, _, _, _) => Buffer.Write(data);
+            recorder.DataAvailable += (data, _, _, _) =>
+            {
+                Buffer.Write(data);
+                if (isFloat) TrackPeak(MemoryMarshal.Cast<byte, float>(data));
+            };
             recorder.RecordingStopped += (_, e) => OnStopped(e.Exception);
             player.PlaybackStopped += (_, e) => OnStopped(e.Exception);
             player.Play();
@@ -54,6 +63,16 @@ public sealed class AudioRoute : IDisposable
 
     /// <summary>Raised when a device fails or disappears while the route is running.</summary>
     public event Action<Exception?>? Failed;
+
+    /// <summary>Highest sample since the last call, from 0 to 1.</summary>
+    public float TakePeak() => Interlocked.Exchange(ref peak, 0);
+
+    private void TrackPeak(ReadOnlySpan<float> samples)
+    {
+        var max = Volatile.Read(ref peak);
+        foreach (var s in samples) max = Math.Max(max, Math.Abs(s));
+        Volatile.Write(ref peak, max);
+    }
 
     private void OnStopped(Exception? error)
     {

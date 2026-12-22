@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using System.Windows.Forms;
 
 namespace AudioGateway;
 
@@ -19,6 +20,12 @@ public sealed class HotkeyWindow : NativeWindow, IDisposable
         return true;
     }
 
+    public void Clear()
+    {
+        foreach (var id in actions.Keys) UnregisterHotKey(Handle, id);
+        actions.Clear();
+    }
+
     protected override void WndProc(ref Message m)
     {
         if (m.Msg == WmHotkey && actions.TryGetValue((int)m.WParam, out var action)) action();
@@ -27,7 +34,7 @@ public sealed class HotkeyWindow : NativeWindow, IDisposable
 
     public void Dispose()
     {
-        foreach (var id in actions.Keys) UnregisterHotKey(Handle, id);
+        Clear();
         DestroyHandle();
     }
 

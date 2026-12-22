@@ -1,0 +1,31 @@
+<UserControl x:Class="AudioGateway.DevicePanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Border Style="{StaticResource Card}">
+        <DockPanel>
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                <Border DockPanel.Dock="Right" CornerRadius="6" Padding="8,3" Background="{StaticResource Raised}" VerticalAlignment="Center">
+                    <TextBlock x:Name="HotkeyText" FontSize="11" Foreground="{StaticResource MutedStrong}" />
+                </Border>
+                <TextBlock x:Name="Glyph" FontFamily="Segoe MDL2 Assets" FontSize="17" Margin="0,0,10,0"
+                           Foreground="{StaticResource Brand}" VerticalAlignment="Center" />
+                <TextBlock x:Name="Title" Style="{StaticResource Section}" FontSize="15" VerticalAlignment="Center" />
+            </DockPanel>
+            <Grid x:Name="Meter" DockPanel.Dock="Bottom" Height="8" Margin="0,8,0,0">
+                <Border CornerRadius="4" Background="{StaticResource Raised}" />
+                <Border x:Name="Level" CornerRadius="4">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                            <GradientStop Color="#57C98A" Offset="0" />
+                            <GradientStop Color="#D9C15A" Offset="0.62" />
+                            <GradientStop Color="#E5645A" Offset="1" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                </Border>
+            </Grid>
+            <TextBlock x:Name="Problem" DockPanel.Dock="Bottom" FontSize="12" Margin="0,4,0,0" TextWrapping="Wrap"
+                       Foreground="{StaticResource Danger}" Visibility="Collapsed" />
+            <ListBox x:Name="List" Style="{StaticResource DeviceList}" SelectionChanged="OnSelectionChanged" />
+        </DockPanel>
+    </Border>
+</UserControl>

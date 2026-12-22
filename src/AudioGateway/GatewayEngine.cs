@@ -20,8 +20,8 @@ public sealed class GatewayEngine(Settings settings) : IDisposable
 {
     private readonly object gate = new();
     private readonly MMDeviceEnumerator devices = new();
-    private AudioRoute? speakerRoute;
-    private AudioRoute? micRoute;
+    private volatile AudioRoute? speakerRoute;
+    private volatile AudioRoute? micRoute;
     private bool disposed;
 
     /// <summary>Raised on an audio thread when a running route breaks.</summary>
@@ -48,28 +48,31 @@ public sealed class GatewayEngine(Settings settings) : IDisposable
             var speaker = Present(speakers, settings.SpeakerId) ?? Fallback(speakers);
             var mic = Present(mics, settings.MicId) ?? Fallback(mics);
 
-            var speakerError = Apply(ref speakerRoute, virtualSpeaker, speaker);
-            var micError = Apply(ref micRoute, mic, virtualMic);
+            speakerRoute = Apply(speakerRoute, virtualSpeaker, speaker, out var speakerError);
+            micRoute = Apply(micRoute, mic, virtualMic, out var micError);
             return new(outputs, speakers, mics, virtualSpeaker, virtualMic, speaker, mic, speakerError, micError);
         }
     }
 
-    private string? Apply(ref AudioRoute? route, string? source, string? sink)
+    /// <summary>Peaks since the last call, for the level meters.</summary>
+    public (float Speaker, float Mic) TakePeaks() => (speakerRoute?.TakePeak() ?? 0, micRoute?.TakePeak() ?? 0);
+
+    private AudioRoute? Apply(AudioRoute? route, string? source, string? sink, out string? error)
     {
-        if (route is not null && route.SourceId == source && route.SinkId == sink) return null;
+        error = null;
+        if (route is not null && route.SourceId == source && route.SinkId == sink) return route;
         route?.Dispose();
-        route = null;
         if (source is null || sink is null) return null;
         try
         {
             var created = new AudioRoute(devices.GetDevice(source), devices.GetDevice(sink));
             created.Failed += _ => ThreadPool.QueueUserWorkItem(_ => Drop(created));
-            route = created;
-            return null;
+            return created;
         }
         catch (Exception e)
         {
-            return e.Message;
+            error = e.Message;
+            return null;
         }
     }
 
