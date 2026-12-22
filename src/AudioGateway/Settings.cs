@@ -28,8 +28,16 @@ public sealed class Settings
         Converters = { new JsonStringEnumConverter<DeviceKind>() },
     };
 
-    public static string DefaultPath => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "AudioGateway", "settings.json");
+    /// <summary>The portable version ships this file, which keeps the settings next to the app.</summary>
+    public const string PortableMarker = "portable.txt";
+
+    public static string DefaultPath => PathFor(AppContext.BaseDirectory);
+
+    public static string PathFor(string appFolder) => Path.Combine(
+        File.Exists(Path.Combine(appFolder, PortableMarker))
+            ? appFolder
+            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "AudioGateway"),
+        "settings.json");
 
     /// <summary>Playback endpoint that apps play to.</summary>
     public string? VirtualSpeakerId { get; set; }

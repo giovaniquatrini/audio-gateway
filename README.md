@@ -16,6 +16,15 @@ The virtual devices come from two drivers by VB-Audio, installed separately. The
 - [VB-CABLE](https://vb-audio.com/Cable/): virtual microphone
 - [Hi-Fi Cable](https://vb-audio.com/Cable/): virtual speaker
 
+## Download
+
+From the [latest release](https://github.com/giovaniquatrini/audio-gateway/releases/latest):
+
+- **`setup.exe`**: installs for your user, without administrator rights.
+- **`portable.zip`**: extract it anywhere and run `AudioGateway.exe`. Settings stay in the same folder.
+
+Neither needs .NET installed. The files are not code-signed yet, so Windows SmartScreen may show a warning.
+
 ## Use
 
 1. Install both drivers and restart Windows.
@@ -31,7 +40,7 @@ Click the tray icon for the quick panel, or double-click it for the full window.
 | Ctrl+Alt+F8 | Next microphone |
 | Play/Pause | Mute the virtual microphone |
 
-Settings are stored in `%APPDATA%\AudioGateway`. If Audio Gateway is closed, apps using the virtual devices have no sound.
+Settings are stored in `%APPDATA%\AudioGateway`, or next to the app in the portable version. If Audio Gateway is closed, apps using the virtual devices have no sound.
 
 ## Build
 
@@ -39,7 +48,12 @@ Requires the .NET 10 SDK.
 
 ```
 dotnet build src/AudioGateway -c Release
+dotnet test tests/AudioGateway.Tests
 ```
+
+## Releases
+
+Every push to `main` is tested. The version comes from the commit messages: `feat:` raises the minor version, `fix:` and `perf:` the patch version, and `feat!:` or `BREAKING CHANGE:` the major version. GitHub Actions then creates the tag and publishes both files. Other commits, such as `docs:`, do not create a release.
 
 ## License
 
