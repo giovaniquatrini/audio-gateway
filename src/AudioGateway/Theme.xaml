@@ -1,5 +1,6 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:local="clr-namespace:AudioGateway">
     <!-- Same palette as VoxTidy. -->
     <SolidColorBrush x:Key="Bg" Color="#111315" />
     <SolidColorBrush x:Key="Surface" Color="#171A1E" />
@@ -142,8 +143,8 @@
                                 <ColumnDefinition />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <TextBlock x:Name="Icon" Text="{Binding Glyph}" FontFamily="Segoe MDL2 Assets" FontSize="18"
-                                       Margin="0,0,12,0" VerticalAlignment="Center" Foreground="{StaticResource Muted}" />
+                            <local:DeviceIcon x:Name="Icon" Kind="{Binding Icon}" Margin="0,0,12,0" VerticalAlignment="Center"
+                                              TextElement.Foreground="{StaticResource Muted}" />
                             <StackPanel Grid.Column="1">
                                 <TextBlock Text="{Binding Title}" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                                 <TextBlock Text="{Binding Kind}" FontSize="11" Margin="0,2,0,0" Foreground="{StaticResource Muted}" TextTrimming="CharacterEllipsis" />
@@ -159,7 +160,7 @@
                         <Trigger Property="IsSelected" Value="True">
                             <Setter TargetName="Box" Property="Background" Value="{StaticResource BrandSoft}" />
                             <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource Brand}" />
-                            <Setter TargetName="Icon" Property="Foreground" Value="{StaticResource Brand}" />
+                            <Setter TargetName="Icon" Property="TextElement.Foreground" Value="{StaticResource Brand}" />
                             <Setter TargetName="Check" Property="Visibility" Value="Visible" />
                         </Trigger>
                     </ControlTemplate.Triggers>
@@ -182,6 +183,64 @@
 
     <Style x:Key="CompactDeviceList" TargetType="ListBox" BasedOn="{StaticResource DeviceList}">
         <Setter Property="ItemContainerStyle" Value="{StaticResource CompactDeviceItem}" />
+    </Style>
+
+    <Style x:Key="MuteToggle" TargetType="ToggleButton">
+        <Setter Property="Width" Value="32" />
+        <Setter Property="Height" Value="26" />
+        <Setter Property="Margin" Value="8,0,0,0" />
+        <Setter Property="Foreground" Value="{StaticResource MutedStrong}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource Focused}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToggleButton">
+                    <Border x:Name="Box" CornerRadius="7" BorderThickness="1" Background="{StaticResource Raised}" BorderBrush="{StaticResource Border}">
+                        <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <TextBlock Text="&#xE720;" FontFamily="Segoe MDL2 Assets" FontSize="14" />
+                            <Line x:Name="Slash" X1="0" Y1="14" X2="14" Y2="0" Stroke="{StaticResource Danger}" StrokeThickness="2" Visibility="Hidden" />
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Box" Property="Background" Value="{StaticResource Hover}" />
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter Property="Foreground" Value="{StaticResource Danger}" />
+                            <Setter TargetName="Box" Property="Background" Value="#2A171A" />
+                            <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource Danger}" />
+                            <Setter TargetName="Slash" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="IconButton" TargetType="ButtonBase">
+        <Setter Property="Width" Value="36" />
+        <Setter Property="Height" Value="34" />
+        <Setter Property="Foreground" Value="{StaticResource MutedStrong}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource Focused}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ButtonBase">
+                    <Border x:Name="Box" CornerRadius="7" BorderThickness="1" Background="{StaticResource Raised}" BorderBrush="{StaticResource Border}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Box" Property="Background" Value="{StaticResource Hover}" />
+                        </Trigger>
+                        <Trigger Property="Tag" Value="selected">
+                            <Setter Property="Foreground" Value="{StaticResource Brand}" />
+                            <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource Brand}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
 
     <Style x:Key="FooterButton" TargetType="Button">

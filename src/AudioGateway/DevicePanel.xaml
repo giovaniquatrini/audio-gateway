@@ -5,6 +5,9 @@
     <Border Style="{StaticResource Card}">
         <DockPanel>
             <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                <ToggleButton x:Name="Mute" DockPanel.Dock="Right" Style="{StaticResource MuteToggle}" Visibility="Collapsed"
+                              ToolTip="{x:Static local:Strings.MuteMicrophone}" AutomationProperties.Name="{x:Static local:Strings.MuteMicrophone}"
+                              Checked="OnMuteChanged" Unchecked="OnMuteChanged" />
                 <Border DockPanel.Dock="Right" CornerRadius="6" Padding="8,3" Background="{StaticResource Raised}" VerticalAlignment="Center">
                     <TextBlock x:Name="HotkeyText" FontSize="11" Foreground="{StaticResource MutedStrong}" />
                 </Border>

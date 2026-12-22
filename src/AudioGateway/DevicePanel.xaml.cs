@@ -17,6 +17,16 @@ public partial class DevicePanel : UserControl
         remove => List.Picked -= value;
     }
 
+    public event Action<bool>? MuteChanged;
+
+    public void SetMuted(bool muted)
+    {
+        Mute.Visibility = Visibility.Visible;
+        Mute.IsChecked = muted;
+    }
+
+    private void OnMuteChanged(object sender, RoutedEventArgs e) => MuteChanged?.Invoke(Mute.IsChecked == true);
+
     public void SetHeader(string title, string glyph)
     {
         Title.Text = title;

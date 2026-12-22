@@ -1,3 +1,4 @@
+using System.Drawing;
 using System.Windows.Forms;
 
 namespace AudioGateway;
@@ -6,6 +7,8 @@ public sealed class TrayIcon : IDisposable
 {
     private readonly GatewayController controller;
     private readonly NotifyIcon icon;
+    private readonly Icon normal = Icon.ExtractAssociatedIcon(Environment.ProcessPath!)!;
+    private readonly Icon muted;
     private readonly Action open;
     private readonly Action exit;
 
@@ -14,9 +17,10 @@ public sealed class TrayIcon : IDisposable
         this.controller = controller;
         this.open = open;
         this.exit = exit;
+        muted = AddMutedBadge(normal);
         icon = new NotifyIcon
         {
-            Icon = System.Drawing.Icon.ExtractAssociatedIcon(Environment.ProcessPath!),
+            Icon = normal,
             Text = "Audio Gateway",
             ContextMenuStrip = new ContextMenuStrip(),
             Visible = true,
@@ -25,13 +29,29 @@ public sealed class TrayIcon : IDisposable
         icon.MouseDoubleClick += (_, e) => { if (e.Button == MouseButtons.Left) open(); };
         icon.ContextMenuStrip.Opening += (_, e) => { BuildMenu(); e.Cancel = false; };
         controller.Message += text => icon.ShowBalloonTip(2000, "Audio Gateway", text, ToolTipIcon.None);
-        controller.Changed += UpdateText;
+        controller.Changed += Update;
     }
 
-    private void UpdateText()
+    private static Icon AddMutedBadge(Icon source)
     {
+        using var bitmap = source.ToBitmap();
+        using (var g = Graphics.FromImage(bitmap))
+        using (var red = new SolidBrush(Color.FromArgb(255, 107, 107)))
+        {
+            g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            var size = bitmap.Width * 0.6f;
+            g.FillEllipse(red, bitmap.Width - size, bitmap.Height - size, size - 1, size - 1);
+        }
+        // Lives as long as the app; Windows frees the handle on exit.
+        return Icon.FromHandle(bitmap.GetHicon());
+    }
+
+    private void Update()
+    {
+        icon.Icon = controller.MicMuted ? muted : normal;
         if (controller.State is not { } s) return;
-        var text = $"{NameOf(s.Speakers, s.ActiveSpeakerId)} | {NameOf(s.Mics, s.ActiveMicId)}";
+        var mic = controller.MicMuted ? Strings.MicMuted : NameOf(s.Mics, s.ActiveMicId);
+        var text = $"{NameOf(s.Speakers, s.ActiveSpeakerId)} | {mic}";
         icon.Text = text.Length <= 127 ? text : text[..127];
     }
 

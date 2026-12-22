@@ -3,6 +3,8 @@ using NAudio.CoreAudioApi;
 
 namespace AudioGateway;
 
+public enum HotkeyAction { NextSpeaker, NextMic, MuteMic }
+
 /// <summary>Everything the window and the tray icon share. Lives on the UI thread.</summary>
 public sealed class GatewayController : IDisposable
 {
@@ -32,6 +34,8 @@ public sealed class GatewayController : IDisposable
     public Settings Settings { get; }
     public GatewayState? State { get; private set; }
 
+    public bool MicMuted { get; private set; }
+
     public event Action? Changed;
     public event Action<string>? Message;
 
@@ -59,13 +63,37 @@ public sealed class GatewayController : IDisposable
 
     public void SetInRotation(string id, bool included)
     {
-        if (included) Settings.Excluded.Remove(id); else Settings.Excluded.Add(id);
+        // Replaced, not changed in place: the engine may be reading it on another thread.
+        var excluded = Settings.Excluded.ToHashSet();
+        if (included) excluded.Remove(id); else excluded.Add(id);
+        Settings.Excluded = excluded;
         Save();
     }
 
-    public void SetHotkey(bool speaker, Hotkey hotkey)
+    public void SetIcon(DeviceInfo device, DeviceKind kind)
     {
-        if (speaker) Settings.SpeakerHotkey = hotkey; else Settings.MicHotkey = hotkey;
+        Settings.Icons = new(Settings.Icons) { [device.Name] = kind };
+        Save();
+        _ = RefreshAsync();
+    }
+
+    public void SetMicMuted(bool muted)
+    {
+        if (muted == MicMuted) return;
+        MicMuted = muted;
+        // Waits if a device switch is running, so it must not hold up the UI thread.
+        _ = Task.Run(() => engine.SetMicMuted(MicMuted));
+        Changed?.Invoke();
+    }
+
+    public void SetHotkey(HotkeyAction action, Hotkey hotkey)
+    {
+        switch (action)
+        {
+            case HotkeyAction.NextSpeaker: Settings.SpeakerHotkey = hotkey; break;
+            case HotkeyAction.NextMic: Settings.MicHotkey = hotkey; break;
+            case HotkeyAction.MuteMic: Settings.MuteHotkey = hotkey; break;
+        }
         Save();
     }
 
@@ -76,6 +104,11 @@ public sealed class GatewayController : IDisposable
         hotkeys.Clear();
         var ok = hotkeys.Register(Settings.SpeakerHotkey, () => Next(speaker: true));
         ok &= hotkeys.Register(Settings.MicHotkey, () => Next(speaker: false));
+        ok &= hotkeys.Register(Settings.MuteHotkey, () =>
+        {
+            SetMicMuted(!MicMuted);
+            Message?.Invoke(MicMuted ? Strings.MicMuted : Strings.MicOn);
+        });
         if (!ok) Message?.Invoke(Strings.HotkeyInUse);
     }
 

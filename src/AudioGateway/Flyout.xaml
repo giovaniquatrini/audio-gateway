@@ -17,7 +17,10 @@
             </DockPanel>
             <local:DeviceList x:Name="Speakers" Style="{StaticResource CompactDeviceList}" MaxHeight="260"
                               AutomationProperties.Name="{x:Static local:Strings.Speaker}" />
-            <DockPanel Margin="4,10,4,8">
+            <DockPanel Margin="4,8,0,8">
+                <ToggleButton x:Name="Mute" DockPanel.Dock="Right" Style="{StaticResource MuteToggle}"
+                              ToolTip="{x:Static local:Strings.MuteMicrophone}" AutomationProperties.Name="{x:Static local:Strings.MuteMicrophone}"
+                              Checked="OnMuteChanged" Unchecked="OnMuteChanged" />
                 <TextBlock x:Name="MicKeys" DockPanel.Dock="Right" Style="{StaticResource Hint}" FontSize="11" VerticalAlignment="Center" />
                 <TextBlock Text="{x:Static local:Strings.Microphone}" Style="{StaticResource Section}" FontSize="13" />
             </DockPanel>

@@ -16,7 +16,7 @@ public sealed class AudioRoute : IDisposable
     private float peak;
     private int disposed;
 
-    public AudioRoute(MMDevice source, MMDevice sink)
+    public AudioRoute(MMDevice source, MMDevice sink, bool muted = false)
     {
         SourceId = source.ID;
         SinkId = sink.ID;
@@ -34,7 +34,7 @@ public sealed class AudioRoute : IDisposable
         {
             player = new WasapiPlayerBuilder().WithDevice(sink).WithSharedMode().WithEventSync()
                 .WithLatency(20).WithLowLatency().Build();
-            Buffer = new JitterBuffer(recorder.WaveFormat, TargetMs, MaxMs);
+            Buffer = new JitterBuffer(recorder.WaveFormat, TargetMs, MaxMs) { Muted = muted };
             player.Init(Buffer);
             recorder.DataAvailable += (data, _, _, _) =>
             {
@@ -65,7 +65,11 @@ public sealed class AudioRoute : IDisposable
     public event Action<Exception?>? Failed;
 
     /// <summary>Highest sample since the last call, from 0 to 1.</summary>
-    public float TakePeak() => Interlocked.Exchange(ref peak, 0);
+    public float TakePeak()
+    {
+        var value = Interlocked.Exchange(ref peak, 0);
+        return Buffer.Muted ? 0 : value;
+    }
 
     private void TrackPeak(ReadOnlySpan<float> samples)
     {

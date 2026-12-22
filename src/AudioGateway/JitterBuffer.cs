@@ -17,6 +17,7 @@ public sealed class JitterBuffer : IWaveProvider
     private int readPos;
     private int count;
     private bool filling = true;
+    private volatile bool muted;
 
     public JitterBuffer(WaveFormat format, int targetMs, int maxMs)
     {
@@ -27,6 +28,9 @@ public sealed class JitterBuffer : IWaveProvider
     }
 
     public WaveFormat WaveFormat { get; }
+    /// <summary>Plays silence while still consuming audio, so nothing old is heard on unmute.</summary>
+    public bool Muted { get => muted; set => muted = value; }
+
     public long Underruns { get; private set; }
     public long Trims { get; private set; }
 
@@ -80,6 +84,7 @@ public sealed class JitterBuffer : IWaveProvider
                 filling = true;
                 Underruns++;
             }
+            if (muted) buffer.Clear();
             return buffer.Length;
         }
     }

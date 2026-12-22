@@ -22,10 +22,33 @@ public static class Strings
     public static string Hotkeys => T("Hotkeys", "Atalhos");
     public static string NextSpeaker => T("Next speaker", "Próximo alto-falante");
     public static string NextMicrophone => T("Next microphone", "Próximo microfone");
+    public static string MuteMicrophone => T("Mute microphone", "Silenciar microfone");
+    public static string MicMuted => T("Microphone muted", "Microfone mudo");
+    public static string MicOn => T("Microphone on", "Microfone ligado");
     public static string HotkeyHint => T("Click and press the new keys", "Clique e aperte as novas teclas");
     public static string PressKeys => T("Press the keys...", "Aperte as teclas...");
     public static string HotkeyInUse => T("A hotkey is already in use by another app.", "Um dos atalhos já está em uso por outro programa.");
-    public static string InRotation => T("Devices in quick switching (tray panel and hotkeys)", "Aparelhos da troca rápida (painel e atalhos)");
+    public static string InRotation => T("Quick switching", "Troca rápida");
+    public static string InRotationHint => T("Choose which devices show in the tray panel and the hotkeys. Click an icon to change it.", "Escolha quais aparelhos entram no painel e nos atalhos. Clique no ícone para trocá-lo.");
+    public static string ChangeIcon => T("Change icon", "Trocar ícone");
+
+    public static string KindName(DeviceKind kind) => kind switch
+    {
+        DeviceKind.Speaker => T("Speaker", "Caixa de som"),
+        DeviceKind.Volume => T("Sound", "Som"),
+        DeviceKind.Headphones => T("Headphones", "Fone de ouvido"),
+        DeviceKind.Headset => T("Headset", "Headset"),
+        DeviceKind.Microphone => T("Microphone", "Microfone"),
+        DeviceKind.DeskMicrophone => T("Desk microphone", "Microfone de bancada"),
+        DeviceKind.Laptop => T("Laptop", "Notebook"),
+        DeviceKind.Display => T("Display", "Monitor"),
+        DeviceKind.Webcam => T("Webcam", "Webcam"),
+        DeviceKind.Phone => T("Phone", "Celular"),
+        DeviceKind.Bluetooth => "Bluetooth",
+        DeviceKind.Game => T("Game controller", "Videogame"),
+        DeviceKind.Car => T("Car", "Carro"),
+        _ => T("Music", "Música"),
+    };
     public static string VirtualCables => T("Virtual cables", "Cabos virtuais");
     public static string VirtualSpeaker => T("Virtual speaker", "Alto-falante virtual");
     public static string VirtualMic => T("Virtual microphone cable", "Cabo do microfone virtual");

@@ -2,7 +2,10 @@ using NAudio.CoreAudioApi;
 
 namespace AudioGateway;
 
-public enum DeviceKind { Speaker, Headphones, Headset, Display, Microphone }
+public enum DeviceKind
+{
+    Speaker, Volume, Headphones, Headset, Microphone, DeskMicrophone, Laptop, Display, Webcam, Phone, Bluetooth, Game, Car, Music,
+}
 
 public sealed record DeviceInfo(string Id, string Name, DeviceKind Kind);
 
@@ -24,6 +27,7 @@ public sealed class GatewayEngine(Settings settings) : IDisposable
     private readonly MMDeviceEnumerator devices = new();
     private volatile AudioRoute? speakerRoute;
     private volatile AudioRoute? micRoute;
+    private bool micMuted;
     private bool disposed;
 
     /// <summary>Raised on an audio thread when a running route breaks.</summary>
@@ -50,16 +54,26 @@ public sealed class GatewayEngine(Settings settings) : IDisposable
             var speaker = Present(speakers, settings.SpeakerId) ?? Fallback(speakers);
             var mic = Present(mics, settings.MicId) ?? Fallback(mics);
 
-            speakerRoute = Apply(speakerRoute, virtualSpeaker, speaker, out var speakerError);
-            micRoute = Apply(micRoute, mic, virtualMic, out var micError);
+            speakerRoute = Apply(speakerRoute, virtualSpeaker, speaker, false, out var speakerError);
+            micRoute = Apply(micRoute, mic, virtualMic, micMuted, out var micError);
             return new(outputs, speakers, mics, virtualSpeaker, virtualMic, speaker, mic, speakerError, micError);
+        }
+    }
+
+    /// <summary>Stays in effect when the microphone is switched.</summary>
+    public void SetMicMuted(bool muted)
+    {
+        lock (gate)
+        {
+            micMuted = muted;
+            if (micRoute is { } route) route.Buffer.Muted = muted;
         }
     }
 
     /// <summary>Peaks since the last call, for the level meters.</summary>
     public (float Speaker, float Mic) TakePeaks() => (speakerRoute?.TakePeak() ?? 0, micRoute?.TakePeak() ?? 0);
 
-    private AudioRoute? Apply(AudioRoute? route, string? source, string? sink, out string? error)
+    private AudioRoute? Apply(AudioRoute? route, string? source, string? sink, bool muted, out string? error)
     {
         error = null;
         if (route is not null && route.SourceId == source && route.SinkId == sink) return route;
@@ -67,7 +81,7 @@ public sealed class GatewayEngine(Settings settings) : IDisposable
         if (source is null || sink is null) return null;
         try
         {
-            var created = new AudioRoute(devices.GetDevice(source), devices.GetDevice(sink));
+            var created = new AudioRoute(devices.GetDevice(source), devices.GetDevice(sink), muted);
             created.Failed += _ => ThreadPool.QueueUserWorkItem(_ => Drop(created));
             return created;
         }
@@ -100,8 +114,9 @@ public sealed class GatewayEngine(Settings settings) : IDisposable
 
     private static readonly PropertyKey FormFactor = new(new Guid("1da5d803-d492-4edd-8c23-e0c0ffee7f0e"), 0);
 
-    private static DeviceKind KindOf(MMDevice device)
+    private DeviceKind KindOf(MMDevice device)
     {
+        if (settings.Icons.TryGetValue(device.FriendlyName, out var chosen)) return chosen;
         // Values of the Windows EndpointFormFactor enumeration.
         var factor = device.Properties.Contains(FormFactor) ? Convert.ToInt32(device.Properties[FormFactor].Value) : -1;
         return factor switch

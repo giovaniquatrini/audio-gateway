@@ -29,6 +29,7 @@ Click the tray icon for the quick panel, or double-click it for the full window.
 |---|---|
 | Ctrl+Alt+F10 | Next speaker |
 | Ctrl+Alt+F8 | Next microphone |
+| Play/Pause | Mute the virtual microphone |
 
 Settings are stored in `%APPDATA%\AudioGateway`. If Audio Gateway is closed, apps using the virtual devices have no sound.
 

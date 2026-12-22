@@ -1,6 +1,7 @@
 using System.IO;
 using System.Windows.Forms;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace AudioGateway;
 
@@ -14,14 +15,18 @@ public sealed record Hotkey(uint Modifiers, Keys Key)
         if ((Modifiers & 1) != 0) parts.Add("Alt");
         if ((Modifiers & 4) != 0) parts.Add("Shift");
         if ((Modifiers & 8) != 0) parts.Add("Win");
-        parts.Add(Key.ToString());
+        parts.Add(Key == Keys.MediaPlayPause ? "Play/Pause" : Key.ToString());
         return string.Join(" + ", parts);
     }
 }
 
 public sealed class Settings
 {
-    private static readonly JsonSerializerOptions Json = new() { WriteIndented = true };
+    private static readonly JsonSerializerOptions Json = new()
+    {
+        WriteIndented = true,
+        Converters = { new JsonStringEnumConverter<DeviceKind>() },
+    };
 
     public static string DefaultPath => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "AudioGateway", "settings.json");
@@ -38,12 +43,16 @@ public sealed class Settings
     /// <summary>Devices left out of the tray panel and the hotkeys.</summary>
     public HashSet<string> Excluded { get; set; } = [];
 
+    /// <summary>Icon by device name, for when Windows reports the wrong type.</summary>
+    public Dictionary<string, DeviceKind> Icons { get; set; } = [];
+
     // Ctrl+Alt (3), next to SoundSwitch's defaults so both can run side by side.
     public Hotkey SpeakerHotkey { get; set; } = new(3, Keys.F10);
     public Hotkey MicHotkey { get; set; } = new(3, Keys.F8);
+    public Hotkey MuteHotkey { get; set; } = new(0, Keys.MediaPlayPause);
 
     public static Settings Load(string path) =>
-        File.Exists(path) ? JsonSerializer.Deserialize<Settings>(File.ReadAllText(path)) ?? new() : new();
+        File.Exists(path) ? JsonSerializer.Deserialize<Settings>(File.ReadAllText(path), Json) ?? new() : new();
 
     public void Save(string path)
     {

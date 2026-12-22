@@ -10,16 +10,7 @@ public sealed record DeviceRow(DeviceInfo Device)
     public string FullName => Device.Name;
     public string Title => open > 0 ? Device.Name[(open + 2)..^1] : Device.Name;
     public string Kind => open > 0 ? Device.Name[..open] : "";
-
-    /// <summary>Character in the Segoe MDL2 Assets font.</summary>
-    public string Glyph => Device.Kind switch
-    {
-        DeviceKind.Headphones => "\uE7F6",
-        DeviceKind.Headset => "\uE95B",
-        DeviceKind.Display => "\uE7F4",
-        DeviceKind.Microphone => "\uE720",
-        _ => "\uE7F5",
-    };
+    public DeviceKind Icon => Device.Kind;
 }
 
 /// <summary>List of devices where choosing a row switches to it.</summary>

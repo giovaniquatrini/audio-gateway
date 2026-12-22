@@ -39,6 +39,7 @@ public partial class Flyout : Window
     {
         SpeakerKeys.Text = controller.Settings.SpeakerHotkey.ToString();
         MicKeys.Text = controller.Settings.MicHotkey.ToString();
+        Mute.IsChecked = controller.MicMuted;
         if (controller.State is not { } s) return;
         Speakers.Update(Quick(s.Speakers, s.ActiveSpeakerId), s.ActiveSpeakerId);
         Mics.Update(Quick(s.Mics, s.ActiveMicId), s.ActiveMicId);
@@ -59,6 +60,8 @@ public partial class Flyout : Window
         var y = anchor.Y < area.Top + area.Height / 2 ? area.Top : Math.Max(area.Top, area.Bottom - height);
         SetWindowPos(handle, IntPtr.Zero, x, y, 0, 0, 0x0001 | 0x0004 | 0x0010); // keep size, order and focus
     }
+
+    private void OnMuteChanged(object sender, RoutedEventArgs e) => controller.SetMicMuted(Mute.IsChecked == true);
 
     private void OnOpenWindow(object sender, RoutedEventArgs e)
     {
