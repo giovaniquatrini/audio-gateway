@@ -38,7 +38,7 @@ public sealed class GatewayEngine(Settings settings) : IDisposable
             var virtualSpeaker = Present(outputs, settings.VirtualSpeakerId)
                 ?? outputs.FirstOrDefault(d => IsHiFiCable(d.Name))?.Id;
             var virtualMic = Present(outputs, settings.VirtualMicId)
-                ?? outputs.FirstOrDefault(d => IsCable(d.Name) && !IsHiFiCable(d.Name))?.Id;
+                ?? outputs.FirstOrDefault(d => d.Name.StartsWith("CABLE Input", StringComparison.OrdinalIgnoreCase))?.Id;
 
             // Virtual devices must never be a real target: that would feed audio back into itself.
             var speakers = outputs.Where(d => d.Id != virtualSpeaker && d.Id != virtualMic && !IsCable(d.Name)).ToList();
