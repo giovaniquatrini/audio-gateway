@@ -26,7 +26,7 @@ In `src/AudioGateway`:
 
 | File | Role |
 |---|---|
-| `JitterBuffer.cs` | Buffer between two device clocks; decides latency, and applies mute |
+| `JitterBuffer.cs` | Buffer between two device clocks; decides latency, and applies mute and volume |
 | `AudioRoute.cs` | One route: captures from a device and plays on another |
 | `GatewayEngine.cs` | Owns both routes; lists devices and reacts when they come and go |
 | `GatewayController.cs` | Everything the user can do; used by the windows, tray and hotkeys |
@@ -40,5 +40,6 @@ In `src/AudioGateway`:
 
 - The buffer targets 15 ms of audio and trims above 50 ms (constants in `AudioRoute.cs`). Tests with 10 and 25 ms caused audible gaps, so measure before lowering it.
 - Virtual devices must never be offered as the real speaker or microphone, or the sound loops.
+- The virtual speaker ignores its own Windows volume and mute: loopback capture hears full volume. The speaker route reads them and applies them in `JitterBuffer.Gain`. The real speaker's volume is never touched.
 - If the app stops, every program using the virtual devices goes silent. A route that breaks while playing is reopened after 400 ms; one that cannot open waits for a device change or a new selection. Neither may crash the app.
 - The default mute key, Play/Pause, stops working for music while the app is running. This is intentional.
