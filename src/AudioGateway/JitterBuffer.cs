@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using NAudio.Wave;
 
 namespace AudioGateway;
@@ -18,6 +19,9 @@ public sealed class JitterBuffer : IWaveProvider
     private int count;
     private bool filling = true;
     private volatile bool muted;
+    private volatile float gain = 1;
+    private float appliedGain = float.NaN;
+    private readonly float rampStep;
 
     public JitterBuffer(WaveFormat format, int targetMs, int maxMs)
     {
@@ -25,11 +29,21 @@ public sealed class JitterBuffer : IWaveProvider
         target = Bytes(targetMs);
         max = Bytes(maxMs);
         ring = new byte[Bytes(1000)];
+        rampStep = 1f / Math.Max(1, format.SampleRate * RampMs / 1000);
     }
+
+    /// <summary>How long a change of <see cref="Gain"/> takes, so it does not click.</summary>
+    public const int RampMs = 10;
 
     public WaveFormat WaveFormat { get; }
     /// <summary>Plays silence while still consuming audio, so nothing old is heard on unmute.</summary>
     public bool Muted { get => muted; set => muted = value; }
+
+    /// <summary>
+    /// Volume from 0 (silence) to 1 (unchanged). Works on 32-bit float and 16-bit audio.
+    /// The first value read is used at once; later changes ramp over <see cref="RampMs"/>.
+    /// </summary>
+    public float Gain { get => gain; set => gain = float.IsNaN(value) ? 1 : Math.Clamp(value, 0, 1); }
 
     public long Underruns { get; private set; }
     public long Trims { get; private set; }
@@ -85,8 +99,44 @@ public sealed class JitterBuffer : IWaveProvider
                 Underruns++;
             }
             if (muted) buffer.Clear();
+            else ApplyGain(buffer);
             return buffer.Length;
         }
+    }
+
+    private void ApplyGain(Span<byte> buffer)
+    {
+        var target = gain;
+        if (float.IsNaN(appliedGain)) appliedGain = target;
+        if (appliedGain == target && target == 1) return;
+
+        var channels = WaveFormat.Channels;
+        if (WaveFormat.BitsPerSample == 32 && WaveFormat.Encoding is WaveFormatEncoding.IeeeFloat or WaveFormatEncoding.Extensible)
+        {
+            var samples = MemoryMarshal.Cast<byte, float>(buffer);
+            for (var i = 0; i + channels <= samples.Length; i += channels)
+            {
+                var g = NextGain(target);
+                for (var c = 0; c < channels; c++) samples[i + c] *= g;
+            }
+        }
+        else if (WaveFormat.BitsPerSample == 16)
+        {
+            var samples = MemoryMarshal.Cast<byte, short>(buffer);
+            for (var i = 0; i + channels <= samples.Length; i += channels)
+            {
+                var g = NextGain(target);
+                for (var c = 0; c < channels; c++) samples[i + c] = (short)(samples[i + c] * g);
+            }
+        }
+    }
+
+    /// <summary>Moves the gain one frame closer to the target.</summary>
+    private float NextGain(float target)
+    {
+        if (appliedGain < target) appliedGain = Math.Min(target, appliedGain + rampStep);
+        else if (appliedGain > target) appliedGain = Math.Max(target, appliedGain - rampStep);
+        return appliedGain;
     }
 
     private void Skip(int bytes)

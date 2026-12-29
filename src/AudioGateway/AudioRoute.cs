@@ -13,6 +13,7 @@ public sealed class AudioRoute : IDisposable
     private readonly WasapiRecorder recorder;
     private readonly WasapiPlayer player;
     private readonly bool isFloat;
+    private AudioEndpointVolume? sourceVolume;
     private float peak;
     private int disposed;
 
@@ -35,6 +36,7 @@ public sealed class AudioRoute : IDisposable
             player = new WasapiPlayerBuilder().WithDevice(sink).WithSharedMode().WithEventSync()
                 .WithLatency(20).WithLowLatency().Build();
             Buffer = new JitterBuffer(recorder.WaveFormat, TargetMs, MaxMs) { Muted = muted };
+            if (source.DataFlow == DataFlow.Render) FollowVolume(source);
             player.Init(Buffer);
             recorder.DataAvailable += (data, _, _, _) =>
             {
@@ -49,6 +51,7 @@ public sealed class AudioRoute : IDisposable
         catch
         {
             disposed = 1;
+            StopFollowingVolume();
             player?.Dispose();
             recorder.Dispose();
             throw;
@@ -68,7 +71,36 @@ public sealed class AudioRoute : IDisposable
     public float TakePeak()
     {
         var value = Interlocked.Exchange(ref peak, 0);
-        return Buffer.Muted ? 0 : value;
+        return Buffer.Muted ? 0 : value * Buffer.Gain;
+    }
+
+    /// <summary>
+    /// The virtual cable passes audio on unchanged whatever its Windows volume and mute say,
+    /// so the route applies them itself. The real device's own volume is left alone.
+    /// </summary>
+    private void FollowVolume(MMDevice source)
+    {
+        try
+        {
+            sourceVolume = source.AudioEndpointVolume;
+            sourceVolume.OnVolumeNotification += OnSourceVolume;
+            Buffer.Gain = sourceVolume.Mute ? 0 : sourceVolume.MasterVolumeLevelScalar;
+        }
+        catch (Exception)
+        {
+            // Without volume control the route still plays, at full volume as before.
+            StopFollowingVolume();
+        }
+    }
+
+    private void OnSourceVolume(AudioVolumeNotificationData data) => Buffer.Gain = data.Muted ? 0 : data.MasterVolume;
+
+    private void StopFollowingVolume()
+    {
+        if (sourceVolume is null) return;
+        sourceVolume.OnVolumeNotification -= OnSourceVolume;
+        sourceVolume.Dispose();
+        sourceVolume = null;
     }
 
     private void TrackPeak(ReadOnlySpan<float> samples)
@@ -86,6 +118,7 @@ public sealed class AudioRoute : IDisposable
     public void Dispose()
     {
         if (Interlocked.Exchange(ref disposed, 1) != 0) return;
+        StopFollowingVolume();
         recorder.Dispose();
         player.Dispose();
     }
